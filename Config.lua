@@ -271,8 +271,7 @@ local function UseSolo(self, gname, wasTag, wasGuild, quick)
 end
 
 ---------------------------------------------------------------------------
--- Hermandades donde GuildUnion no funciona (Jorge, 28/11: le echaron de ellas y subieron una copia de su addon como
--- suya). Ahí el addon no arranca: sin configuración y sin mandar nada, sin decir nada [+ARCHITECTURE.md]
+-- Hermandades donde GuildUnion no funciona: ahí el addon no arranca (sin configuración y sin mandar nada) [+ARCHITECTURE.md]
 ---------------------------------------------------------------------------
 local BLOCKED = { ["we love pvp"] = true, ["we løve pvp"] = true, ["we lôve pvp"] = true }
 function HU.BlockedGuild(gname) return type(gname) == "string" and BLOCKED[gname:lower()] == true end
