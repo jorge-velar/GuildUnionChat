@@ -98,8 +98,9 @@ end
 
 -- Manda m. Devuelve true si el juego va saturado (m vuelve delante de su cola y se espera)
 local function SendOne(prefix, q, m)
-    -- (en pausa por la versión mínima de mi hermandad: no sale nada del addon; ver Popup.lua SetGuildMin)
-    if HU.paused then return false end
+    -- (en pausa por la versión mínima de mi hermandad, o en una hermandad donde no funciona: no sale nada del addon; ver
+    -- Popup.lua SetGuildMin y HU.BlockedGuild, Config.lua)
+    if HU.paused or HU.blockedGuild then return false end
     if prefix == HU.PREFIX and m[2] == "GUILD" and m[1]:sub(1, 3) == "HI~" then perf.hiSent = GetTime() end
     -- (el aviso «no hay ningún jugador llamado...» llega ahora, no cuando el susurro entró en la cola: desde aquí lo mira
     -- el filtro, aunque haya esperado en la cola más de lo que mira)

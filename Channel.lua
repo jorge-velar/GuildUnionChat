@@ -21,8 +21,8 @@ function HU.ExtraName(kind) return kind:sub(3) end
 ---------------------------------------------------------------------------
 local function RawSend(msg, chatType, lang, target)
     local fn = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-    -- (en pausa por la versión mínima: el addon no reenvía nada al canal)
-    if not fn or HU.paused or HU:IsChatLockedDown() then return false end
+    -- (en pausa por la versión mínima, o en una hermandad donde no funciona: el addon no reenvía nada al canal)
+    if not fn or HU.paused or HU.blockedGuild or HU:IsChatLockedDown() then return false end
     local ok, err = pcall(fn, msg, chatType, lang, target)
     if not ok then HU:RecordError(err, "send " .. tostring(chatType)) end
     return ok

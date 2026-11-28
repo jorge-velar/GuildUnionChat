@@ -393,6 +393,18 @@ describe("Hermandad sola: al crear la comunidad, o al dejarla, no se pierde nada
         A.same({}, net:Errors())
     end)
 
+    it("con el freno de versión (GU:v) o la sala fijada (GU:l) en la Información, sigue siendo hermandad sola", function()
+        local net, p = Guild(nil, INFO .. "\nGU:v:5.4.40\nGU:l:1")
+        for n, q in pairs(p) do
+            A.truthy(q.HU:IsSolo(), n .. ": sola, no una comunidad a medias")
+            A.equal(q.HU.SoloTag(GUILD), q.HU.myTag, n)
+        end
+        Create(p.leo, Open(p.leo), "Con freno")
+        net:Advance(2)
+        A.same({ "Con freno" }, Titles(Open(p.fina)))
+        A.same({}, net:Errors())
+    end)
+
     it("quien cambia de hermandad no se lleva lo de la otra", function()
         local a = addon.Load({ guild = { name = GUILD, rank = "Capitán", rankIndex = 2, members = {
             { name = "Tester-Reino", rank = "Capitán", rankIndex = 2 } } }, guildInfo = INFO }):Login(60)

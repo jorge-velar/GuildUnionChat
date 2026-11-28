@@ -533,6 +533,9 @@ comunidad, y antes se quedaba sin etiqueta (`myTag` vacío): no podía crear eve
 todavía no está en la unión») y nadie era oficial (`CanPin` mira la etiqueta). Lo vio una hermandad que usa
 el addon sola. Ahora:
 
+- **Cuándo es sola**: cuando `ParseConfigText` no encuentra líneas de comunidad. `GU:v` (el freno de versión) y `GU:l` (la
+  sala fijada) no cuentan: se leen aparte (`ParseMinVersion`, `ParseLaneLock`) y una hermandad sola puede usar el freno
+  (28/11: antes, con solo `GU:v`, pasaba a ser una comunidad a medias y se le apagaba todo).
 - **Configuración «sola»** (`UseSolo`): solo su hermandad, sin canal, `ok = true`, `solo = true`. Así todo lo que
   pide `cfg` y `myTag` funciona dentro de la hermandad (Eventos, Comercio, encargos, personales, recetas,
   Oficiales, estadísticas), y lo de otras hermandades no hace nada porque no hay otras (`OtherTags` vacío).
@@ -551,6 +554,20 @@ el addon sola. Ahora:
   comunidad, se une a una o la deja) lo de su almacén de propuestas pasa a la nueva, ganando lo más nuevo de cada
   línea; y lo de su etiqueta de hermandad sola pasa siempre a la de la comunidad (por si se creó con otro
   personaje de la cuenta). Quien cambia de hermandad no se lleva nada.
+
+### Hermandades donde GuildUnion no funciona (`HU.BlockedGuild`; Jorge, 28/11)
+
+Jorge decidió que su addon no funcione en «We Love PvP», «We Løve PvP» y «We Lôve PvP» (le echaron y subieron a
+CurseForge una copia de su 5.4.46 como suya). En esas hermandades (`BLOCKED`, por nombre en minúsculas):
+
+- `RefreshConfig` no lee nada: sin configuración ni etiqueta (ni como comunidad ni como hermandad sola), sin canal, y un
+  aviso una vez por sesión («GuildUnion no está disponible para la hermandad …»). La pestaña lo dice y el maestro no ve
+  «Crear comunidad». `QuickConfig` tampoco usa lo guardado de antes.
+- No sale nada del addon: los mismos cortes que la pausa por versión mínima (`HU.paused`) miran también
+  `HU.blockedGuild` (Net/Transport.lua, Channel.lua, History.lua, TestLog.lua).
+- No se les hace nada más (ni a su juego ni a sus datos). Solo cuenta para las versiones nuevas: su copia y las versiones
+  de antes que tengan siguen funcionando; lo de su copia en CurseForge es la reclamación de Jorge.
+- Quien sale de ellas y entra en otra hermandad vuelve a tenerlo (`blockedGuild` se borra en la siguiente lectura).
 
 ### `HU:QuickConfig`
 

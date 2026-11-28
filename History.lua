@@ -667,8 +667,8 @@ local function HFlush()
             -- (quien lo pidió ya no está: no se le manda el resto, y no salta el aviso del juego; Net/Transport.lua)
             Stats().offline = Stats().offline + 1
         else
-            -- (en pausa por la versión mínima: no sale nada del addon)
-            if HU.paused then htokens = htokens - 1 break end
+            -- (en pausa por la versión mínima, o en una hermandad donde no funciona: no sale nada del addon)
+            if HU.paused or HU.blockedGuild then htokens = htokens - 1 break end
             HU:MarkPinged(m[2])
             local ok, r = pcall(C_ChatInfo.SendAddonMessage, HU.HPREFIX, m[1], "WHISPER", m[2])
             htokens = htokens - 1

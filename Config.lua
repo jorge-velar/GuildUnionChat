@@ -61,8 +61,10 @@ function HU.ParseConfigText(text)
         if not kind then kind, rest = line:match("^[Ww][Ll][Pp]:(%a):(.*)$") end
         if not kind then kind, rest = line:match("^[Hh][Uu]:(%a):(.*)$") end
         if kind then
-            found = true
             kind = kind:lower()
+            -- (GU:v, el freno de versión, y GU:l, la sala fijada, se leen aparte: solas no hacen una comunidad, y una
+            -- hermandad sola que las pone sigue siéndolo)
+            found = found or (kind ~= "v" and kind ~= "l")
             if kind == "c" then
                 local name, pass = rest:match("^([^:]*):?(.*)$")
                 name, pass = HU.Trim(name), HU.Trim(pass)
@@ -268,6 +270,23 @@ local function UseSolo(self, gname, wasTag, wasGuild, quick)
     self:Changed("config")
 end
 
+---------------------------------------------------------------------------
+-- Hermandades donde GuildUnion no funciona (Jorge, 28/11: le echaron de ellas y subieron una copia de su addon como
+-- suya). Ahí el addon no arranca: sin configuración, sin mandar nada y con un aviso, una vez [+ARCHITECTURE.md]
+---------------------------------------------------------------------------
+local BLOCKED = { ["we love pvp"] = true, ["we løve pvp"] = true, ["we lôve pvp"] = true }
+function HU.BlockedGuild(gname) return type(gname) == "string" and BLOCKED[gname:lower()] == true end
+local blockSaid
+local function Block(self, gname)
+    self.cfg, self.myTag, self.guildName, self.blockedGuild = nil, nil, gname, gname
+    self:ApplyChannels()
+    self:Changed("config")
+    if blockSaid ~= gname then
+        blockSaid = gname
+        self:Print(string.format(L("GuildUnion no está disponible para la hermandad %s."), gname))
+    end
+end
+
 -- Arranque rápido: al entrar, el juego tarda unos segundos en dar la Información de hermandad y la [+ARCHITECTURE.md]
 function HU:QuickConfig()
     if self.cfg or not IsInGuild() then return false end
@@ -277,6 +296,7 @@ function HU:QuickConfig()
     local gname = GetGuildInfo("player")
     if gname and gname ~= q.guild then return false end
     if not gname and time() - (tonumber(q.t) or 0) > 7 * 86400 then return false end
+    if HU.BlockedGuild(q.guild) then return false end
     if q.solo then
         UseSolo(self, q.guild, nil, nil, true)
         return true
@@ -317,7 +337,7 @@ function HU:RefreshConfig(force)
     if not IsInGuild() then
         self:Debug("Sin hermandad")
         self:SetGuildMin(nil)
-        self.cfg, self.myTag, self.guildName = nil, nil, nil
+        self.cfg, self.myTag, self.guildName, self.blockedGuild = nil, nil, nil, nil
         lastKey = nil
         self:ApplyChannels()
         self:Changed("config")
@@ -326,6 +346,8 @@ function HU:RefreshConfig(force)
 
     local gname = GetGuildInfo("player")
     if not gname then return end -- todavía no ha cargado
+    if HU.BlockedGuild(gname) then lastKey = nil; return Block(self, gname) end
+    self.blockedGuild = nil
     local wasTag, wasGuild = self.myTag, self.guildName
     local text = self:GuildInfoText()
     if not text then return end -- (restricción del juego: se mantiene lo que había)
