@@ -111,11 +111,13 @@ local function ReadProfs()
     local cid = C_Club and C_Club.GetGuildClubId and C_Club.GetGuildClubId()
     if not cid or HU.Secret(cid) then return end
     local ok, ids = pcall(C_Club.GetClubMembers, cid)
-    if not ok or type(ids) ~= "table" then return end
+    -- (la lista, o la ficha de alguien, puede llegar como valor secreto, p. ej. al desconectarse: mirar dentro daría error.
+    -- Sin la lista, se lee la vez siguiente; una ficha así se salta)
+    if not ok or type(ids) ~= "table" or HU.Secret(ids) then profsDirty = true; return end
     local out = {}
     for _, id in ipairs(ids) do
         local ok2, info = pcall(C_Club.GetMemberInfo, cid, id)
-        local n = ok2 and type(info) == "table" and info.name
+        local n = ok2 and type(info) == "table" and not HU.Secret(info) and info.name
         if type(n) == "string" and not HU.Secret(n) then
             -- (el nivel: el mío, de mi personaje; el de los demás, la comunidad de Forever no lo da: Trade.lua)
             local list = HU:ClubProfessions(info)

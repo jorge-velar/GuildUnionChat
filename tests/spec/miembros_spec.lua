@@ -1114,6 +1114,45 @@ describe("«Unión» en la lista de miembros del juego (UnionRoster.lua)", funct
         A.same({}, a:Errors())
     end)
 
+    it("si el juego da una ficha o la lista entera como valor secreto (p. ej. al desconectarse alguien), no hay error y se lee la vez siguiente", function()
+        local a = F.Community()
+        local secret = {}
+        a.env.issecretvalue = function(v) return secret[v] == true end
+        -- (en el juego, mirar dentro de un valor secreto da error)
+        local hidden = setmetatable({}, { __index = function() error("attempt to index a secret value") end })
+        secret[hidden] = true
+        local list = { 1, 2 }
+        a.env.C_Club = {
+            GetGuildClubId = function() return 9 end,
+            GetClubMembers = function() return list end,
+            GetMemberInfo = function(_, id)
+                if id == 2 then return hidden end
+                return { name = "Compi", profession1ID = 164, profession1Name = "Herrería", profession1Rank = 300 }
+            end,
+        }
+        a.env.C_TradeSkillUI = { GetTradeSkillTexture = function(id) return "icono" .. id end }
+        GuildWindow(a)
+        local cover = a.env.GuildUnionUnionRoster
+        local function Compi()
+            cover:GetScript("OnEvent")(cover, "GUILD_ROSTER_UPDATE")
+            for _, r in ipairs(cover.rows) do
+                if r.entry and r.entry.name:match("^Compi") then return r.cells.prof[1]:IsShown() end
+            end
+        end
+        A.truthy(Compi(), "la ficha secreta de otro no impide leer la de Compi")
+        A.same({}, a:Errors(), "ni da error")
+        -- (la lista entera, secreta: no se lee ni da error; cuando vuelve a estar bien, se lee otra vez)
+        secret[list] = true
+        a.env.C_Club.GetMemberInfo = function() return { name = "Compi" } end
+        a.w:Advance(31)
+        Compi()
+        A.same({}, a:Errors())
+        secret[list] = nil
+        a.w:Advance(31)
+        A.falsy(Compi(), "la siguiente lectura ya ve que Compi no tiene profesiones")
+        A.same({}, a:Errors())
+    end)
+
     it("profesiones con la comunidad de Forever, que da siempre nivel 1: en la ficha, las mías con el nivel de mi personaje; las de los demás, sin número", function()
         local a = F.Community()
         -- (lo que dio el juego de Jorge, 24/11: su personaje, Herboristería 195 y Minería 111; la comunidad, 1 y 1)
