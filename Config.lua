@@ -272,19 +272,14 @@ end
 
 ---------------------------------------------------------------------------
 -- Hermandades donde GuildUnion no funciona (Jorge, 28/11: le echaron de ellas y subieron una copia de su addon como
--- suya). Ahí el addon no arranca: sin configuración, sin mandar nada y con un aviso, una vez [+ARCHITECTURE.md]
+-- suya). Ahí el addon no arranca: sin configuración y sin mandar nada, sin decir nada [+ARCHITECTURE.md]
 ---------------------------------------------------------------------------
 local BLOCKED = { ["we love pvp"] = true, ["we løve pvp"] = true, ["we lôve pvp"] = true }
 function HU.BlockedGuild(gname) return type(gname) == "string" and BLOCKED[gname:lower()] == true end
-local blockSaid
 local function Block(self, gname)
     self.cfg, self.myTag, self.guildName, self.blockedGuild = nil, nil, gname, gname
     self:ApplyChannels()
     self:Changed("config")
-    if blockSaid ~= gname then
-        blockSaid = gname
-        self:Print(string.format(L("GuildUnion no está disponible para la hermandad %s."), gname))
-    end
 end
 
 -- Arranque rápido: al entrar, el juego tarda unos segundos en dar la Información de hermandad y la [+ARCHITECTURE.md]

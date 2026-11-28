@@ -345,10 +345,7 @@ local function RefreshStatus()
     local relay = (HU:IsRelay()) and L("tú") or (HU:RelayName()) or "?"
     -- (cuenta también la mía: con WLP, WLP2 y WLP3 son 3, no 2. Jorge, 12/11)
     local n = #HU:OtherTags() + (HU.myTag and 1 or 0)
-    if HU.blockedGuild then
-        -- (una hermandad donde GuildUnion no funciona: HU.BlockedGuild, Config.lua)
-        panel.status:SetText("|cffff4444" .. string.format(L("GuildUnion no está disponible para la hermandad %s."), HU.blockedGuild) .. "|r")
-    elseif HU:IsSolo() then
+    if HU:IsSolo() then
         -- (sin comunidad no hay canal ni otras hermandades: Config.lua)
         panel.status:SetText("|cff33ff99" .. L("Hermandad sola.") .. "|r " .. L("Para juntaros con otras hermandades, el maestro pulsa «Crear comunidad»."))
     else

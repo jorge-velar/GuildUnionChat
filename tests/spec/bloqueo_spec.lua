@@ -1,5 +1,5 @@
 -- Hermandades donde GuildUnion no funciona (Jorge, 28/11: le echaron y subieron una copia de su addon como suya). En «We Love
--- PvP», «We Løve PvP» y «We Lôve PvP» el addon no arranca: sin configuración, sin mandar nada y con un aviso, una vez. En
+-- PvP», «We Løve PvP» y «We Lôve PvP» el addon no arranca: sin configuración y sin mandar nada, sin decir nada. En
 -- cualquier otra hermandad, como siempre. HU.BlockedGuild (Config.lua)
 local addon = require("lib.addon")
 local A = assert_
@@ -25,7 +25,7 @@ local function AddonSent(a)
 end
 
 describe("Hermandades donde GuildUnion no funciona", function()
-    it("en «We Love PvP», «We Løve PvP» y «We Lôve PvP» no arranca: sin etiqueta ni canal, sin mandar nada y con un aviso, una vez", function()
+    it("en «We Love PvP», «We Løve PvP» y «We Lôve PvP» no arranca: sin etiqueta ni canal, sin mandar nada y sin decir nada", function()
         for _, name in ipairs({ "We Love PvP", "We Løve PvP", "We Lôve PvP" }) do
             local a = Guild(name)
             local HU = a.HU
@@ -36,7 +36,7 @@ describe("Hermandades donde GuildUnion no funciona", function()
             A.falsy(HU:IsSolo(), name .. ": tampoco como hermandad sola")
             A.equal(0, AddonSent(a), name .. ": no manda nada")
             A.falsy(HU:ProposeEvent("ab1", { t = a.env.time() + 86400, kind = "pvp", title = "No" }), name .. ": ni eventos")
-            A.equal(1, Said(a, "GuildUnion no está disponible para la hermandad " .. name), name .. ": el aviso, una vez")
+            A.equal(0, Said(a, "disponible") + Said(a, "bloque") + Said(a, name), name .. ": ni un aviso que lo diga")
             -- (sin comunidad a la vista: ni la línea de estado del canal ni «Crear comunidad» para el maestro)
             A.same({}, a:Errors(), name)
         end
@@ -65,14 +65,14 @@ describe("Hermandades donde GuildUnion no funciona", function()
         end
     end)
 
-    it("la pestaña de GuildUnion lo dice, y su maestro no ve «Crear comunidad»", function()
+    it("la pestaña de GuildUnion no lo dice, y su maestro no ve «Crear comunidad»", function()
         local a = addon.Load({ guild = { name = "We Love PvP", rank = "Maestro", rankIndex = 0, members = {
             { name = "Tester-Reino", rank = "Maestro", rankIndex = 0 } } }, guildInfo = "Bienvenidos." }):Login(60)
         a.HU:RefreshConfig(true)
         a.HU:OpenMainWindow()
         local panel = a.env.GuildUnionReducePanel
         panel:GetScript("OnShow")(panel)
-        A.matches("no está disponible para la hermandad We Love PvP", panel.status:GetText())
+        A.falsy(panel.status:GetText():find("disponible") or panel.status:GetText():find("We Love PvP", 1, true), panel.status:GetText())
         A.falsy(panel.createBtn:IsShown())
         A.same({}, a:Errors())
     end)

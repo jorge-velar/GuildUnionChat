@@ -1344,9 +1344,6 @@ E["Ya estás pidiendo las estadísticas de la unión: el resultado sale en unos 
 E["Espera %d s para volver a pedirlas: cada hermandad contesta como mucho una vez cada %d s."] = "Wait %d s to ask again: each guild answers at most once every %d s."
 E["Pidiendo las estadísticas a la unión: preguntado a %d. El resultado, en %d s."] = "Asking the union for stats: asked %d. The result in %d s."
 
--- Hermandades donde GuildUnion no funciona (Config.lua)
-E["GuildUnion no está disponible para la hermandad %s."] = "GuildUnion is not available for the guild %s."
-
 -- Hermandad sola (Config.lua)
 E["Hermandad sola."] = "Guild on its own."
 E["Para juntaros con otras hermandades, el maestro pulsa «Crear comunidad»."] = "To join up with other guilds, the guild master clicks “Create community”."
