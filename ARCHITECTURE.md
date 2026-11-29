@@ -555,17 +555,18 @@ el addon sola. Ahora:
   línea; y lo de su etiqueta de hermandad sola pasa siempre a la de la comunidad (por si se creó con otro
   personaje de la cuenta). Quien cambia de hermandad no se lleva nada.
 
-### Hermandades donde GuildUnion no funciona (`HU.BlockedGuild`)
+### Hermandades donde GuildUnion se queda callado (`HU.BlockedGuild`)
 
-Una lista de hermandades (`BLOCKED`, por nombre en minúsculas) donde el addon no arranca:
+Una lista de hermandades (`BLOCKED`, por nombre en minúsculas) donde el addon arranca como siempre (configuración,
+comunidad o hermandad sola, ventana, pestaña: todo igual, sin decir nada) pero **no sale nada de él**:
 
-- `RefreshConfig` no lee nada: sin configuración ni etiqueta (ni como comunidad ni como hermandad sola) y sin canal, sin
-  aviso ni texto en la pestaña; se ve como un addon sin configurar, y el maestro no ve «Crear comunidad». `QuickConfig`
-  tampoco usa lo guardado de antes.
-- No sale nada del addon: los mismos cortes que la pausa por versión mínima (`HU.paused`) miran también
-  `HU.blockedGuild` (Net/Transport.lua, Channel.lua, History.lua, TestLog.lua).
+- `RefreshConfig` y `QuickConfig` apuntan `HU.blockedGuild`; los mismos cortes que la pausa por versión mínima
+  (`HU.paused`) lo miran también: Net/Transport.lua (todo lo de la cola), Channel.lua (el chat al canal), History.lua y
+  TestLog.lua. Lo que llega de otros se sigue leyendo.
+- **Excepción: «tengo el addon» (`PA`)**, la respuesta a la pregunta de los oficiales (`PG`, `/gu sinaddon` y «Echar a
+  varios»). Sin ella, a quien lo tiene se le vería «sin addon» y se le podría echar de la hermandad por error.
 - Nada más: ni se toca su juego ni sus datos.
-- Quien sale de ellas y entra en otra hermandad vuelve a tenerlo (`blockedGuild` se borra en la siguiente lectura).
+- Quien sale de ellas y entra en otra hermandad vuelve a hablar (`blockedGuild` se rehace en cada lectura).
 
 ### `HU:QuickConfig`
 

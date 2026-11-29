@@ -363,7 +363,7 @@ local function RefreshStatus()
     if panel.createBtn then
         local has = HU:HasCommunity()
         panel.createBtn:SetText(has and L("Invitar a la comunidad") or L("Crear comunidad"))
-        panel.createBtn:SetShown(not HU.blockedGuild and (has and HU:CanInvite() or (not has and IsInGuild() and HU:IsMaster())))
+        panel.createBtn:SetShown(has and HU:CanInvite() or (not has and IsInGuild() and HU:IsMaster()))
         panel.manageBtn:SetShown(has and officer)
     end
 end

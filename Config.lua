@@ -271,15 +271,11 @@ local function UseSolo(self, gname, wasTag, wasGuild, quick)
 end
 
 ---------------------------------------------------------------------------
--- Hermandades donde GuildUnion no funciona: ahí el addon no arranca (sin configuración y sin mandar nada) [+ARCHITECTURE.md]
+-- Hermandades donde GuildUnion se queda callado: arranca como siempre, pero no sale nada de él (HU.blockedGuild: los
+-- cortes de la pausa por versión, Net/Transport.lua y demás) [+ARCHITECTURE.md]
 ---------------------------------------------------------------------------
 local BLOCKED = { ["we love pvp"] = true, ["we løve pvp"] = true, ["we lôve pvp"] = true }
 function HU.BlockedGuild(gname) return type(gname) == "string" and BLOCKED[gname:lower()] == true end
-local function Block(self, gname)
-    self.cfg, self.myTag, self.guildName, self.blockedGuild = nil, nil, gname, gname
-    self:ApplyChannels()
-    self:Changed("config")
-end
 
 -- Arranque rápido: al entrar, el juego tarda unos segundos en dar la Información de hermandad y la [+ARCHITECTURE.md]
 function HU:QuickConfig()
@@ -290,7 +286,7 @@ function HU:QuickConfig()
     local gname = GetGuildInfo("player")
     if gname and gname ~= q.guild then return false end
     if not gname and time() - (tonumber(q.t) or 0) > 7 * 86400 then return false end
-    if HU.BlockedGuild(q.guild) then return false end
+    self.blockedGuild = HU.BlockedGuild(q.guild) and q.guild or nil
     if q.solo then
         UseSolo(self, q.guild, nil, nil, true)
         return true
@@ -340,8 +336,7 @@ function HU:RefreshConfig(force)
 
     local gname = GetGuildInfo("player")
     if not gname then return end -- todavía no ha cargado
-    if HU.BlockedGuild(gname) then lastKey = nil; return Block(self, gname) end
-    self.blockedGuild = nil
+    self.blockedGuild = HU.BlockedGuild(gname) and gname or nil
     local wasTag, wasGuild = self.myTag, self.guildName
     local text = self:GuildInfoText()
     if not text then return end -- (restricción del juego: se mantiene lo que había)
