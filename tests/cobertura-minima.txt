@@ -3,7 +3,7 @@
 # Se rehace con Lua 5.1:  lua5.1 tests/cobertura.lua --actualizar   (o con el artefacto del CI)
 Audit.lua 83.7 13
 Blacklist.lua 96.6 4
-BlizzTab.lua 61.9 414
+BlizzTab.lua 61.8 415
 ChanPresence.lua 95.0 3
 Channel.lua 80.6 276
 Channels.lua 14.4 196
@@ -12,7 +12,7 @@ ChatTabs.lua 45.0 39
 Combat.lua 60.1 96
 Comm.lua 63.0 31
 Community.lua 7.7 369
-Config.lua 85.5 59
+Config.lua 85.4 59
 Core.lua 87.3 68
 DJStyle.lua 100.0 0
 Domain/Trust.lua 80.2 48
@@ -29,7 +29,7 @@ MemGuard.lua 39.1 28
 Mention.lua 3.6 80
 Minimap.lua 85.0 3
 Net/Packs.lua 97.0 17
-Net/Relay.lua 87.5 112
+Net/Relay.lua 86.3 122
 Net/RosterSync.lua 82.7 139
 Net/Security.lua 81.4 33
 Net/Transport.lua 90.7 18

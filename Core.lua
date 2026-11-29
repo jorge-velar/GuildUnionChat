@@ -384,7 +384,6 @@ HU.MAYBE_NIL = {
     -- quién soy y en qué estado está el addon
     me = true, myTag = true, cfg = true, paused = true, mustUpdate = true, guildMin = true,
     guildName = true, -- (el nombre de mi hermandad, al leer la configuración: Config.lua)
-    blockedGuild = true, -- (mi hermandad, si es una donde GuildUnion no funciona: HU.BlockedGuild, Config.lua)
     replaying = true, weakMsg = true, diagRecv = true, oldAddon = true, badEvents = true,
     presenceWrapped = true, staleCheck = true,
     newerWarned = true, -- (ya se ha dicho que hay una versión más nueva: Net/Relay.lua)

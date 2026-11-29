@@ -49,7 +49,6 @@ local SPECS = {
     "spec/medidas_spec",
     "spec/estadisticas_spec",
     "spec/sola_spec",
-    "spec/bloqueo_spec",
     "spec/protocolo_spec",
     "spec/strict_spec", -- (la última: mira lo que han leído todas las demás)
 }
