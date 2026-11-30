@@ -242,6 +242,27 @@ function HU.PartialAdmit(tbl, sender, dist)
     return true
 end
 
+-- No federar con otra versión distinta a la oficial (HU.ForkVersion, Core.lua): se reconoce a su cliente por la versión de
+-- su saludo (HI, HR) y, desde entonces, no se trata como compañero (fuera de guildPeers y remote: ni enlace, ni ayudante,
+-- ni destino del chat) y no se usa nada de lo que mande. No se le hace nada a él; es este addon el que no habla con el suyo
+-- [+ARCHITECTURE.md]
+local fork = {}
+local function Fork(sender, cmd, f)
+    local k = sender:lower()
+    if cmd == "HI" or cmd == "HR" then
+        if HU.ForkVersion(f[1]) then
+            if not fork[k] then HU:Debug("Otra versión distinta a la oficial: no se federa con ella", sender, f[1]) end
+            fork[k] = true
+            HU.guildPeers[k], HU.remote[k] = nil, nil
+            HU.ForgetRelayMemo()
+        else
+            fork[k] = nil
+        end
+    end
+    return fork[k] == true
+end
+function HU.ForgetFork(k) if k then fork[k:lower()] = nil else wipe(fork) end end
+
 function HU.OnAddonMessage(prefix, text, dist, sender, _, _, localID, chanName)
     if (prefix ~= HU.PREFIX and prefix ~= HU.PREFIX_B) or type(text) ~= "string" or not HU.db then return end
     sender = HU:FullName(sender)
@@ -270,6 +291,7 @@ function HU.OnAddonMessage(prefix, text, dist, sender, _, _, localID, chanName)
     local spec = HU.msgs[cmd] or NO_SPEC
     local f = HU.Split(rest, "~")
     if spec.meta then setmetatable(f, spec.meta) end
+    if Fork(sender, cmd, f) then return end
     local allowed, weak = HU:AllowAddonMessage(cmd, sender, f, dist, localID, chanName)
     if not allowed then
         -- (para el chat del respaldo se dice si era eco o un mensaje de verdad: Jorge, 15/11)

@@ -384,6 +384,7 @@ HU.MAYBE_NIL = {
     -- quién soy y en qué estado está el addon
     me = true, myTag = true, cfg = true, paused = true, mustUpdate = true, guildMin = true,
     guildName = true, -- (el nombre de mi hermandad, al leer la configuración: Config.lua)
+    blockedGuild = true, -- (mi hermandad, si es una donde GuildUnion no funciona: HU.BlockedGuild, Config.lua)
     replaying = true, weakMsg = true, diagRecv = true, oldAddon = true, badEvents = true,
     presenceWrapped = true, staleCheck = true,
     newerWarned = true, -- (ya se ha dicho que hay una versión más nueva: Net/Relay.lua)
@@ -713,6 +714,15 @@ function HU.VersionGreater(a, b)
         if x ~= y then return x > y end
     end
     return false
+end
+
+-- ¿La versión que anuncia un compañero no es una mía? Las mías llevan tres números (las de CurseForge) o un cuarto número
+-- de 300 o más (las copias de prueba, desde la 326). Un cuarto número por debajo de 300 es de otra versión distinta a la
+-- oficial, con la que este addon no federa (Net/Security.lua) [+ARCHITECTURE.md]
+function HU.ForkVersion(v)
+    if type(v) ~= "string" then return false end
+    local fourth = v:match("^%d+%.%d+%.%d+%.(%d+)$")
+    return fourth ~= nil and tonumber(fourth) < 300
 end
 
 function HU:Log(msg)

@@ -555,6 +555,19 @@ el addon sola. Ahora:
   línea; y lo de su etiqueta de hermandad sola pasa siempre a la de la comunidad (por si se creó con otro
   personaje de la cuenta). Quien cambia de hermandad no se lleva nada.
 
+### Hermandades donde GuildUnion se queda callado (`HU.BlockedGuild`)
+
+Una lista de hermandades (`BLOCKED`, por nombre en minúsculas) donde el addon arranca como siempre (configuración,
+comunidad o hermandad sola, ventana, pestaña: todo igual, sin decir nada) pero **no sale nada de él**:
+
+- `RefreshConfig` y `QuickConfig` apuntan `HU.blockedGuild`; los mismos cortes que la pausa por versión mínima
+  (`HU.paused`) lo miran también: Net/Transport.lua (todo lo de la cola), Channel.lua (el chat al canal), History.lua y
+  TestLog.lua. Lo que llega de otros se sigue leyendo.
+- **Excepción: «tengo el addon» (`PA`)**, la respuesta a la pregunta de los oficiales (`PG`, `/gu sinaddon` y «Echar a
+  varios»). Sin ella, a quien lo tiene se le vería «sin addon» y se le podría echar de la hermandad por error.
+- Nada más: ni se toca su juego ni sus datos.
+- Quien sale de ellas y entra en otra hermandad vuelve a hablar (`blockedGuild` se rehace en cada lectura).
+
 ### `HU:QuickConfig`
 
 Arranque rápido: al entrar, el juego tarda unos segundos en dar la Información de hermandad y la
@@ -1669,6 +1682,21 @@ entera ya a quien manda los cambios, en vez de esperar dos presentaciones (~10 m
 quien recibió el susurro, para no pedirla todos a la vez)
 
 ## Net/Security.lua
+
+### No federar con otra versión distinta a la oficial (`HU.ForkVersion`, `Fork`)
+
+Este addon no se comunica con clientes de otra versión distinta a la oficial (p. ej. un fork con su mismo código pero su
+propio número de versión). Se reconoce a su cliente por la versión de su saludo (`HI`/`HR`): `HU.ForkVersion` es cierto
+para una versión de cuatro números con el cuarto por debajo de 300 (las mías son de tres números, o un cuarto de 300 o más
+desde la copia 326). Desde que se le reconoce:
+
+- se le quita de `guildPeers` y `remote`: no es enlace, ni ayudante, ni destino del chat ni de nada;
+- `HU.OnAddonMessage` ignora todo lo que mande (no se usa su chat, sus eventos, sus listas…).
+
+No se le hace nada a él (su addon no se toca); es este addon el que no habla con el suyo. Si ese cliente pasa a una versión
+mía, su siguiente saludo lo vuelve a tratar como compañero. `NoteAddonUser` corre antes, así que sigue contando como «con
+addon» y nadie lo echa por error en `/gu sinaddon`. Límite: si el fork se anunciara con una versión de tres números, esta
+regla no lo vería (habría que añadir ese caso a `HU.ForkVersion`).
 
 ### `channel = true` · lo que puede llegar por el canal oculto (RA y LP)
 

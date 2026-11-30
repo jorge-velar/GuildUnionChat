@@ -668,7 +668,7 @@ local function HFlush()
             Stats().offline = Stats().offline + 1
         else
             -- (en pausa por la versión mínima, o en una hermandad donde no funciona: no sale nada del addon)
-            if HU.paused then htokens = htokens - 1 break end
+            if HU.paused or HU.blockedGuild then htokens = htokens - 1 break end
             HU:MarkPinged(m[2])
             local ok, r = pcall(C_ChatInfo.SendAddonMessage, HU.HPREFIX, m[1], "WHISPER", m[2])
             htokens = htokens - 1
