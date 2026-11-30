@@ -56,9 +56,18 @@ end
 local Player = {}
 Player.__index = Player
 
+-- (el .toc con otra versión: así se simula un cliente de otra versión, p. ej. un fork, que solo cambia eso)
+local function MetaWith(version, ref)
+    local _, meta = addon.Toc(ref)
+    local out = {}
+    for k, v in pairs(meta) do out[k] = v end
+    out.Version = version
+    return out
+end
+
 -- Un jugador de la hermandad `tag`, todavía desconectado (sale en la lista de su hermandad)
 -- opts: rankIndex (0 maestro, 1 oficial, 4 miembro), surname, db, charDb, ref (otra versión del
--- addon: una etiqueta de git como "v5.4.41"; ver addon.Load)
+-- addon: una etiqueta de git como "v5.4.41"; ver addon.Load), version (el mismo código diciendo otra versión)
 function Net:Player(name, tag, opts)
     opts = opts or {}
     local g = assert(self.guilds[tag], "no hay hermandad " .. tostring(tag))
@@ -88,6 +97,7 @@ function Net:Login(p)
         guildInfo = self.info,
         db = p.savedDb or p.opts.db, charDb = p.savedCharDb or p.opts.charDb,
         ref = p.opts.ref,
+        metadata = p.opts.version and MetaWith(p.opts.version, p.opts.ref) or nil,
     })
     p.a, p.HU, p.w, p.env = a, a.HU, a.w, a.env
     -- (qué órdenes acepta y rechaza la seguridad de este jugador, sumando todas sus entradas: para la

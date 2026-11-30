@@ -38,7 +38,7 @@ local function Add(kind, text, who, t, snap)
     d.entries[#d.entries + 1] = e
     while #d.entries > MAX do table.remove(d.entries, 1) end
     -- (lo de los demás llega al que dirige la prueba)
-    if d.leader and not who and not HU.paused and HU:Key(d.leader) ~= HU:MeKey() then
+    if d.leader and not who and not HU.paused and not HU.blockedGuild and HU:Key(d.leader) ~= HU:MeKey() then
         HU:MarkPinged(d.leader)
         pcall(C_ChatInfo.SendAddonMessage, HU.TPREFIX,
             HU.Utf8Cut(table.concat({ e.t, kind, e.x, snap or "" }, "~"), 255), "WHISPER", d.leader)
